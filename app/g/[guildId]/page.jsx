@@ -76,6 +76,8 @@ export default function GuildPage({ params }) {
 
       <Summary overview={overview} tag={(id) => tag(byId.get(id) ?? {})} />
 
+      <Direct overview={overview} groups={groups} byId={byId} tag={tag} />
+
       <div className="section-head">
         <h2>People</h2>
         <button className="link" onClick={() => setSheet('person')}>+ New</button>
@@ -158,16 +160,16 @@ export default function GuildPage({ params }) {
   );
 }
 
-// The visitor's own position across the whole server, with the netted
-// payments that involve them.
+// The visitor's own position across the whole server, with who owes whom
+// directly (not the simplified plan, which can route one person's debt
+// through someone else and hide it).
 function Summary({ overview, tag }) {
-  const { balances, transfers, groupCount, me } = overview;
+  const { balances, direct, groupCount, me } = overview;
   const mine = balances.find((b) => b.id === me)?.net ?? 0;
   const name = (id) => {
     const base = balances.find((b) => b.id === id)?.name ?? 'Someone';
     return tag(id) ? `${base} (${tag(id)})` : base;
   };
-  const involving = transfers.filter((t) => t.fromUserId === me || t.toUserId === me);
 
   const tone = mine > 0 ? 'owed' : mine < 0 ? 'owe' : '';
   const label = mine > 0 ? 'You are owed' : mine < 0 ? 'You owe' : 'You are';
@@ -179,13 +181,50 @@ function Summary({ overview, tag }) {
       <div className="detail">
         {groupCount === 0
           ? 'Nothing recorded yet. Tap Add expense to start.'
-          : involving.length
-            ? involving.slice(0, 3).map((t) => (t.toUserId === me
-                ? `${name(t.fromUserId)} owes you ${money(t.amountCents)}`
-                : `you owe ${name(t.toUserId)} ${money(t.amountCents)}`)).join(' · ')
+          : direct.length
+            ? direct.slice(0, 3).map((d) => (d.net > 0
+                ? `${name(d.id)} owes you ${money(d.net)}`
+                : `you owe ${name(d.id)} ${money(d.net)}`)).join(' · ')
             : `Across ${groupCount} group${groupCount === 1 ? '' : 's'} and tabs`}
       </div>
     </div>
+  );
+}
+
+// What the visitor and each person owe each other directly, added up over
+// every group and tab, with the per-group breakdown underneath.
+function Direct({ overview, groups, byId, tag }) {
+  const { direct, balances } = overview;
+  if (direct.length === 0) return null;
+  const groupName = new Map(groups.map((g) => [g.id, g.kind === 'direct' ? 'Direct' : g.name]));
+  const person = (id) => byId.get(id) ?? balances.find((b) => b.id === id) ?? { name: 'Someone' };
+
+  return (
+    <>
+      <div className="section-head"><h2>Your balances</h2></div>
+      <div className="card">
+        {direct.map((d) => {
+          const p = person(d.id);
+          const r = relation(d.net);
+          const breakdown = d.groups
+            .map((g) => `${groupName.get(g.groupId) ?? 'Archived'} ${g.net > 0 ? '+' : '−'}${money(g.net)}`)
+            .join(' · ');
+          return (
+            <div key={d.id} className="row-item static">
+              <Avatar src={p.avatar} name={p.name} />
+              <div className="main">
+                <div className="name">{p.name}{tag(p) ? ` (${tag(p)})` : ''}</div>
+                <div className="meta">{breakdown}</div>
+              </div>
+              <div className="end">
+                <span className="small">{d.net > 0 ? 'owes you' : 'you owe'}</span>
+                <span className={`amt ${r.cls}`}>{money(d.net)}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }
 

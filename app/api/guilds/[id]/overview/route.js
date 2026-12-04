@@ -12,6 +12,6 @@ export const GET = route(async (_request, { params }) => {
   const { id } = await params;
   await assertMembership(id, session.accessToken);
 
-  const overview = await loadGuildOverview(id);
+  const overview = await loadGuildOverview(id, session.userId);
   return Response.json({ ...overview, me: session.userId });
 });
