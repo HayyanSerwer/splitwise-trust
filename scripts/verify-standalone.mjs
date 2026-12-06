@@ -1,10 +1,10 @@
-// Read-only ledger verification. A temporary owner session is always revoked.
+// Read-only ledger verification. A temporary account is removed in finally.
 import { readFile } from 'node:fs/promises';
 import env from '@next/env';
 import { neon } from '@neondatabase/serverless';
-import { createHash, randomBytes, createCipheriv } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { newToken, digest } from '../lib/password.mjs';
+import { newToken, digest, hashPassword } from '../lib/password.mjs';
 env.loadEnvConfig(process.cwd());
 const base = process.argv[2];
 if (!base) throw new Error('Usage: node scripts/verify-standalone.mjs <base-url>');
@@ -22,21 +22,27 @@ assert.deepEqual(current.expenses, before.expenses);
 assert.deepEqual(current.shares, before.shares);
 assert.deepEqual(current.settlements, before.settlements);
 assert.deepEqual(current.members.map(m => [m.group_id,m.discord_user_id]), before.members.map(m => [m.group_id,m.discord_user_id]));
-const [owner] = await sql`select a.* from accounts a join spaces s on s.owner_id = a.id where s.id = ${report.guildId}`;
-const token = newToken();
-const key = createHash('sha256').update(process.env.SESSION_SECRET).digest();
-const iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', key, iv);
-const bytes = Buffer.concat([cipher.update(JSON.stringify({version:2,token})),cipher.final()]);
-const cookie = 'hb_session=' + [iv,cipher.getAuthTag(),bytes].map(b=>b.toString('base64url')).join('.');
+// Authenticate through the live endpoint: production may use a different
+// SESSION_SECRET from the local build. Never mint a production cookie locally.
+const fixtureId = `verify-${randomUUID()}`;
+const password = newToken();
+let cookie;
 const get = async (path) => {
   const res = await fetch(base + path, { headers: { cookie } });
   assert.equal(res.status,200, `HTTP ${res.status} for ${path}`);
   return res.json();
 };
 try {
-  await sql`insert into account_sessions (token_hash,account_id,session_version,expires_at) values
-    (${digest(token)},${owner.id},${owner.session_version},now()+interval '10 minutes')`;
+  const passwordHash = await hashPassword(password);
+  await sql`insert into accounts (id,space_id,name,username,password_hash,claimed_at) values
+    (${fixtureId},${report.guildId},'Temporary verification',${fixtureId},${passwordHash},now())`;
+  const login = await fetch(base + '/api/auth/signin', { method: 'POST',
+    headers: { 'content-type': 'application/json', origin: new URL(base).origin },
+    body: JSON.stringify({ username: fixtureId, password }) });
+  assert.equal(login.status,200);
+  cookie = login.headers.get('set-cookie').split(';')[0];
   const roster = await get(`/api/guilds/${report.guildId}/members`);
+  roster.members = roster.members.filter(m => m.id !== fixtureId);
   assert.equal(roster.members.length, report.accounts);
   assert.ok(roster.members.every(m => !m.avatar || m.avatar.startsWith('/avatars/')));
   for (const member of roster.members) if (member.avatar) assert.equal((await fetch(base + member.avatar)).status,200);
@@ -54,9 +60,10 @@ try {
   for (const b of overview.balances) { assert.equal(b.net,expected.get(b.id)||0);expected.delete(b.id); }
   assert.ok([...expected.values()].every(n=>n===0));
   const groups = await get(`/api/groups?guildId=${report.guildId}`);
-  const mine = new Set(before.members.filter(m=>m.discord_user_id===owner.id).map(m=>String(m.group_id)));
-  const shown = before.groups.filter(g=>mine.has(String(g.id))&&!g.archived_at);
-  assert.deepEqual(groups.groups.map(g=>String(g.id)).sort(),shown.map(g=>String(g.id)).sort());
-  for (const g of groups.groups) await get(`/api/groups/${g.id}`);
-  console.log(`Verified ${roster.members.length} profiles and local avatars; all ledger rows, membership IDs and derived balances unchanged; owner group APIs working.`);
-} finally { await sql`delete from account_sessions where token_hash = ${digest(token)}`; }
+  // Space membership must not grant this temporary account any private groups.
+  assert.deepEqual(groups.groups, []);
+  console.log(`Verified ${roster.members.length} profiles and local avatars; all ledger rows, membership IDs and derived balances unchanged; private groups remain restricted.`);
+} finally {
+  await sql`delete from accounts where id = ${fixtureId}`;
+  await sql`delete from auth_attempts where key = ${digest(`signin-user:${fixtureId}`)}`;
+}
