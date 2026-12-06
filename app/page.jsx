@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { forgetServer } from '@/lib/last-server';
 import { Icon, SkeletonPage, postJSON } from './ui';
+import styles from './page.module.css';
 
 export default function Home() {
   const [state, setState] = useState({ status: 'loading' });
@@ -38,13 +39,38 @@ export default function Home() {
     </main>
   );
   return (
-    <main className="wrap">
+    <main className={`wrap ${styles.home}`}>
       <div className="brand"><img src="/icons/icon-192.png" alt="" /><div style={{ flex: 1 }}><div className="word">Hisaab</div><div className="note">Signed in as {state.user}</div></div>
         <form action="/api/auth/logout" method="post" onSubmit={forgetServer}><button className="icon-btn" aria-label="Sign out" title="Sign out"><Icon name="logout" /></button></form>
       </div>
       {state.error && <div className="error">{state.error}</div>}
-      {state.guilds?.map((g) => <a className="card row-item" key={g.id} href={`/g/${g.id}`}><div className="avatar tile">{g.name[0].toUpperCase()}</div><div className="main"><div className="name">{g.name}</div><div className="meta">Open your shared space</div></div><Icon name="chevron" /></a>)}
-      {state.admin && <a className="btn block" href="/accounts">Manage member access</a>}
+      {state.status === 'ready' && <>
+        <div className={styles.intro}>
+          <h1>Your shared space</h1>
+          <p>Good times together. Bills kept simple.</p>
+        </div>
+        <div className={styles.spaces}>
+          {state.guilds.map((g) => (
+            <a className={styles.space} key={g.id} href={`/g/${g.id}`}>
+              <div className={styles.spaceTop}>
+                <div className={styles.spaceIcon}><Icon name="users" /></div>
+                <span className={styles.badge}>Friends & expenses</span>
+              </div>
+              <h2>{g.name}</h2>
+              <p>Your groups, shared expenses, and who owes what.</p>
+              <div className={styles.open}><span>Open space</span><Icon name="chevron" /></div>
+            </a>
+          ))}
+        </div>
+        {state.admin && (
+          <a className={styles.access} href="/accounts">
+            <div className={styles.accessIcon}><Icon name="users" /></div>
+            <div className={styles.accessText}><span>Member access</span><p>Setup links and password resets</p></div>
+            <Icon name="chevron" className={styles.chevron} />
+          </a>
+        )}
+      </>}
+
     </main>
   );
 }

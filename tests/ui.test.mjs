@@ -29,3 +29,29 @@ test('login and setup survive blocked service workers and have usable mobile fie
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });
+
+test('signed-in home keeps space text and icons visible on mobile and desktop', { skip: !base }, async () => {
+  const browser = await chromium.launch();
+  try {
+    for (const width of [320, 390, 1024]) {
+      const page = await browser.newPage({ viewport: { width, height: 844 } });
+      await page.route('**/api/guilds', route => route.fulfill({ json: {
+        user: 'Hserwer', admin: true, guilds: [{ id: 'test-space', name: 'pepepopo', ready: true }],
+      } }));
+      await page.goto(base);
+      const space = page.locator('a[href="/g/test-space"]');
+      await space.waitFor();
+      const title = await space.getByRole('heading', { name: 'pepepopo' }).boundingBox();
+      assert.ok(title.width > 150 && title.height > 20, 'space name must not be squeezed out');
+      const card = await space.boundingBox();
+      assert.ok(card.height < 330, 'space card must remain compact');
+      for (const icon of await page.locator('svg').all()) {
+        const box = await icon.boundingBox();
+        assert.ok(box.width <= 24 && box.height <= 24, 'navigation icons must not expand');
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      await page.getByRole('link', { name: /Member access/ }).waitFor();
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});
