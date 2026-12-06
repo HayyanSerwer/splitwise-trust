@@ -18,7 +18,7 @@ setup link valid for seven days. Once signed in, **Manage member access** create
 individual setup or password-reset links. Send each link only to its named
 recipient. There is no public account claiming or registration.
 
-Members choose a password of at least 12 characters. Passwords are salted with
+Members choose a nonempty password with no character-combination rules. Passwords are salted with
 scrypt; sessions use random tokens, with hashes stored in the database, and
 expire after 90 days. Logout revokes the current session. Redeeming a reset link
 increments the account's session version, invalidating all its older sessions.

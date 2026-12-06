@@ -32,8 +32,8 @@ export default function Activate() {
     }}>
       <h2>{account.name}</h2><p>Your existing groups and balances are already here. Choose a password to access them.</p>
       <label className="field"><span>Username</span><input autoComplete="username" readOnly value={account.username} /></label>
-      <label className="field"><span>New password · at least 12 characters</span><input type="password" autoComplete="new-password" minLength={12} maxLength={256} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-      <label className="field"><span>Confirm password</span><input type="password" autoComplete="new-password" minLength={12} maxLength={256} required value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>
+      <label className="field"><span>New password</span><input type="password" autoComplete="new-password" maxLength={256} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+      <label className="field"><span>Confirm password</span><input type="password" autoComplete="new-password" maxLength={256} required value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>
       <button className="btn block" disabled={busy}>{busy ? 'Saving…' : 'Save password and sign in'}</button>
     </form>}
   </main>;

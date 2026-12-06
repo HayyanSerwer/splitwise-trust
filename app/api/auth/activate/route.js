@@ -15,7 +15,7 @@ export const POST = route(async (request) => {
     if (!account) throw httpError('This setup link is invalid or has expired', 400);
     return NextResponse.json(account, { headers: { 'Cache-Control': 'no-store' } });
   }
-  if (!validPassword(password)) throw httpError('Use at least 12 characters (at most 256 bytes)', 400);
+  if (!validPassword(password)) throw httpError('Enter a password (at most 256 bytes)', 400);
   const hash = await hashPassword(password);
   // One update consumes the token, changes the credential, and invalidates every old session.
   const [account] = await sql`update accounts set password_hash = ${hash}, invite_hash = null,

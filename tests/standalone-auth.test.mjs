@@ -12,7 +12,9 @@ test('password hashing is salted and rejects wrong and missing credentials', asy
   assert.equal(await verifyPassword(password, first), true);
   assert.equal(await verifyPassword('incorrect password', first), false);
   assert.equal(await verifyPassword(password, null), false);
-  assert.equal(validPassword('short'), false);
+  assert.equal(validPassword('a'), true);
+  assert.equal(validPassword('1234'), true);
+  assert.equal(validPassword(''), false);
   assert.equal(validPassword('x'.repeat(257)), false);
 });
 
@@ -22,7 +24,7 @@ test('standalone account lifecycle and authorization over HTTP', { skip: !proces
   const base = process.env.HISAAB_TEST_URL;
   const id = `test-${randomUUID()}`, memberId = `${id}-member`, space = `${id}-space`;
   const token = newToken(), expired = newToken();
-  const password = 'a temporary integration passphrase';
+  const password = '1234';
   const call = (path, body, cookie, extraHeaders = {}) => fetch(base + path, {
     method: body === undefined ? 'GET' : 'POST', redirect: 'manual',
     headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...(cookie ? { cookie } : {}), ...extraHeaders },
@@ -40,7 +42,7 @@ test('standalone account lifecycle and authorization over HTTP', { skip: !proces
     assert.equal((await call('/api/guilds')).status, 401);
     assert.equal((await call(`/api/guilds/1424856937224474638/members`)).status, 401);
     assert.equal((await call('/api/auth/activate', { token: expired, password })).status, 400);
-    assert.equal((await call('/api/auth/activate', { token, password: 'short' })).status, 400);
+    assert.equal((await call('/api/auth/activate', { token, password: '' })).status, 400);
     assert.equal((await call('/api/auth/activate', { token }, null, { origin: 'https://evil.example' })).status, 403);
     assert.equal((await call('/api/auth/activate', { token })).status, 200);
     const claims = await Promise.all([call('/api/auth/activate', { token, password }), call('/api/auth/activate', { token, password })]);
