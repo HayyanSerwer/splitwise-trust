@@ -2,3 +2,11 @@ node_modules/
 .next/
 .env
 .env.local
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/signing.properties
+*.jks
+*.keystore
+dist/

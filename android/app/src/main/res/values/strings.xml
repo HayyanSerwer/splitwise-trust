@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connection_title">Couldn’t load Hisaab</string>
+    <string name="connection_message">Check your connection and try again. Your saved expenses are still on your account.</string>
+    <string name="secure_connection_message">A secure connection couldn’t be established. Check your connection and your phone’s date and time.</string>
+    <string name="retry">Try again</string>
+    <string name="home">Back to Hisaab</string>
+    <string name="sign_in_failed">Sign-in couldn’t be completed. Return to Hisaab and try signing in again.</string>
+    <string name="browser_unavailable">Install or enable a browser to sign in with Discord.</string>
+    <string name="link_unavailable">No app is available to open this link.</string>
+    <string name="loading">Loading Hisaab</string>
+</resources>

@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "migrate": "node scripts/migrate.mjs"
+    "migrate": "node scripts/migrate.mjs",
+    "migrate:mobile": "node scripts/migrate-mobile.mjs",
+    "test:mobile": "node --test tests/mobile-auth.test.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",

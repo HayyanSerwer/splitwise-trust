@@ -1,0 +1,6 @@
+android/
+dist/
+node_modules/
+.next/
+.git/
+.env*

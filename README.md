@@ -3,6 +3,10 @@
 Split expenses with the people in your Discord server, then post the tally to a
 channel. Next.js on Vercel, Postgres on Neon.
 
+The Android app lives in [`android/`](android/README.md). It reuses the live
+interface and backend and can be installed from an APK without Chrome's PWA
+installer. See its README for building, signing and device checks.
+
 ## The bot never runs
 
 There is no bot process here and none is needed. Inviting the bot creates a
