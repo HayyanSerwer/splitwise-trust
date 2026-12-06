@@ -1,0 +1,39 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top) + 32px) 20px 40px;
+  background: radial-gradient(ellipse at 50% 0%, #5865f21c, transparent 65%);
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+}
+
+.icon { border-radius: 22px; margin-bottom: 24px; }
+.eyebrow { color: var(--accent-2); font-size: 12px; font-weight: 700; letter-spacing: 2px; margin: 0 0 12px; }
+.card h1 { font-size: clamp(28px, 7vw, 36px); letter-spacing: -1px; line-height: 1.2; }
+.description { color: var(--muted); font-size: 17px; margin: 16px 0 28px; }
+
+.download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.download:hover { background: #6773f5; }
+.download:focus-visible { outline: 3px solid var(--text); outline-offset: 4px; }
+.details { color: var(--muted); font-size: 12px; margin: 14px 0 30px; }
+.instructions { padding: 22px; text-align: left; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.instructions h2 { color: var(--text); font-size: 14px; letter-spacing: 0; text-transform: none; }
+.instructions p { color: var(--muted); font-size: 14px; margin: 10px 0 0; }

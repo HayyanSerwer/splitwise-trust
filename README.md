@@ -7,6 +7,11 @@ The Android app lives in [`android/`](android/README.md). It reuses the live
 interface and backend and can be installed from an APK without Chrome's PWA
 installer. See its README for building, signing and device checks.
 
+Share `https://splitwise-trust.vercel.app/download` for Android installation.
+This page is unlisted in the app navigation. Its APK is stored under
+`public/downloads/`; when publishing an update, add the new versioned APK and
+update the button and version details in `app/download/page.jsx`.
+
 ## The bot never runs
 
 There is no bot process here and none is needed. Inviting the bot creates a
