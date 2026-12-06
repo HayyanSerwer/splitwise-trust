@@ -26,7 +26,7 @@ export default function DownloadPage() {
         <div className={styles.instructions}>
           <h2>Getting started</h2>
           <p>Open the downloaded APK and tap Install. If Android asks, allow your browser to install apps.</p>
-          <p>Then open Hisaab and sign in with Discord.</p>
+          <p>Then open Hisaab and sign in with your Hisaab username and password.</p>
         </div>
       </section>
     </main>

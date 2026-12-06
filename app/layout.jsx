@@ -3,7 +3,7 @@ import ServiceWorkerRegister from './sw-register';
 
 export const metadata = {
   title: 'Hisaab',
-  description: 'Split expenses with your Discord friends.',
+  description: 'Split expenses with your friends.',
   applicationName: 'Hisaab',
   appleWebApp: {
     capable: true,

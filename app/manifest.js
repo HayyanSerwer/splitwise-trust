@@ -2,7 +2,7 @@ export default function manifest() {
   return {
     name: 'Hisaab',
     short_name: 'Hisaab',
-    description: 'Split expenses with your Discord friends.',
+    description: 'Split expenses with your friends.',
     id: '/',
     start_url: '/',
     scope: '/',

@@ -24,7 +24,7 @@ if (!process.env.DATABASE_URL) {
 }
 
 const sql = neon(process.env.DATABASE_URL);
-const schema = (await Promise.all(['db/schema.sql', 'db/mobile-auth.sql']
+const schema = (await Promise.all(['db/schema.sql', 'db/standalone.sql']
   .map((file) => readFile(new URL(file, root), 'utf8')))).join('\n');
 
 // Split on semicolons at end of line; the schema has no functions or strings

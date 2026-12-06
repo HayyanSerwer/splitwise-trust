@@ -66,11 +66,7 @@ export default function GroupPage({ params }) {
 
   return (
     <main className="wrap">
-      <TopBar title={title} back={`/g/${guildId}`}>
-        <button className="icon-btn" onClick={() => setSheet({ type: 'share' })} aria-label="Post to Discord" title="Post to Discord">
-          <Icon name="share" />
-        </button>
-      </TopBar>
+      <TopBar title={title} back={`/g/${guildId}`} />
 
       <Hero
         direct={direct}
@@ -213,10 +209,6 @@ export default function GroupPage({ params }) {
           }}
           onClose={() => setSheet(null)}
         />
-      )}
-
-      {sheet?.type === 'share' && (
-        <PostToDiscord guildId={guildId} groupId={groupId} onClose={() => setSheet(null)} onDone={(m) => { setSheet(null); flash(m); }} />
       )}
 
       {toast}
@@ -511,62 +503,6 @@ function AddExpense({ group, members, me, direct, onClose, onDone }) {
           </div>
         );
       })}
-    </Sheet>
-  );
-}
-
-function PostToDiscord({ guildId, groupId, onClose, onDone }) {
-  const [channels, setChannels] = useState(null);
-  const [channelId, setChannelId] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    fetch(`/api/guilds/${guildId}/channels`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.error) return setError(d.error);
-        setChannels(d.channels);
-        setChannelId(d.channels[0]?.id ?? '');
-      })
-      .catch((err) => setError(err.message));
-  }, [guildId]);
-
-  return (
-    <Sheet
-      title="Post to Discord"
-      onClose={onClose}
-      footer={
-        <button
-          className="btn block"
-          disabled={busy || !channelId}
-          onClick={async () => {
-            setBusy(true);
-            setError(null);
-            try {
-              await postJSON(`/api/groups/${groupId}/post`, { channelId });
-              onDone('Posted to Discord');
-            } catch (err) {
-              setError(err.message);
-              setBusy(false);
-            }
-          }}
-        >
-          {busy ? 'Posting…' : 'Post balances'}
-        </button>
-      }
-    >
-      <p className="note" style={{ marginTop: 0 }}>Shares who owes who in a channel. Nobody gets pinged.</p>
-      {error && <div className="error">{error}</div>}
-      {!channels && !error && <div className="skeleton" style={{ height: 46 }} />}
-      {channels && (
-        <label className="field">
-          <span>Channel</span>
-          <select value={channelId} onChange={(e) => setChannelId(e.target.value)}>
-            {channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}
-          </select>
-        </label>
-      )}
     </Sheet>
   );
 }

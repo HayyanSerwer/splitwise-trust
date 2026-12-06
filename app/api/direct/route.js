@@ -1,6 +1,6 @@
 import { db, int } from '@/lib/db';
 import { requireSession, route, httpError } from '@/lib/guard';
-import { assertMembership, fetchAllMembers } from '@/lib/discord';
+import { assertMembership, fetchAllMembers } from '@/lib/accounts';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,12 +13,12 @@ export const POST = route(async (request) => {
   if (!guildId || !userId) throw httpError('guildId and userId are required', 400);
   if (userId === session.userId) throw httpError('Pick someone other than yourself', 400);
 
-  await assertMembership(guildId, session.accessToken);
+  await assertMembership(guildId, session);
 
   const roster = new Map((await fetchAllMembers(guildId)).map((m) => [m.id, m]));
   const me = roster.get(session.userId);
   const them = roster.get(userId);
-  if (!me || !them) throw httpError('That person is not in this server', 400);
+  if (!me || !them) throw httpError('That person is not in this space', 400);
 
   const pairKey = [session.userId, userId].sort().join(':');
   const sql = db();

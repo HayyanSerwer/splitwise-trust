@@ -10,3 +10,4 @@ android/signing.properties
 *.jks
 *.keystore
 dist/
+.private/

@@ -1,6 +1,6 @@
 import { db, int } from '@/lib/db';
 import { requireSession, route, httpError } from '@/lib/guard';
-import { assertMembership, fetchAllMembers } from '@/lib/discord';
+import { assertMembership, fetchAllMembers } from '@/lib/accounts';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,7 +9,7 @@ export const GET = route(async (request) => {
   const guildId = new URL(request.url).searchParams.get('guildId');
   if (!guildId) throw httpError('guildId is required', 400);
 
-  await assertMembership(guildId, session.accessToken);
+  await assertMembership(guildId, session);
 
   const me = session.userId;
 
@@ -55,19 +55,20 @@ export const POST = route(async (request) => {
   const session = await requireSession();
   const { guildId, name, memberIds } = await request.json();
 
-  if (!guildId || !name?.trim()) throw httpError('guildId and name are required', 400);
-  if (!Array.isArray(memberIds) || memberIds.length < 2) {
-    throw httpError('Pick at least two people', 400);
+  if (!guildId || typeof name !== 'string' || !name.trim()) throw httpError('guildId and name are required', 400);
+  if (!Array.isArray(memberIds) || memberIds.length < 1) {
+    throw httpError('Pick at least one other person', 400);
   }
 
-  await assertMembership(guildId, session.accessToken);
+  await assertMembership(guildId, session);
 
   // Resolve ids against the real roster rather than trusting the client, so a
   // forged id cannot plant a phantom member who accrues debts nobody can pay.
   const roster = new Map((await fetchAllMembers(guildId)).map((m) => [m.id, m]));
   const ids = [...new Set([...memberIds, session.userId])];
+  if (ids.length < 2) throw httpError('Pick at least one other person', 400);
   const unknown = ids.filter((id) => !roster.has(id));
-  if (unknown.length) throw httpError('Some of those people are not in this server', 400);
+  if (unknown.length) throw httpError('Some of those people are not in this space', 400);
 
   const sql = db();
   const [group] = await sql`

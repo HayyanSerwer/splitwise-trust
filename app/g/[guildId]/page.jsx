@@ -241,7 +241,7 @@ function Everyone({ overview, tag }) {
 
   return (
     <>
-      <div className="section-head"><h2>Whole server</h2></div>
+      <div className="section-head"><h2>Whole space</h2></div>
       <details className="card fold">
         <summary>
           <span>Everyone&apos;s balance <span className="note">· {active.length} not settled</span></span>

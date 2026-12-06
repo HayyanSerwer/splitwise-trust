@@ -25,15 +25,6 @@ export function Icon({ name, className }) {
   );
 }
 
-export function DiscordLogo() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M20.3 4.4A19.8 19.8 0 0015.4 3l-.6 1.3a18.4 18.4 0 00-5.6 0L8.6 3a19.7 19.7 0 00-4.9 1.4C.6 9-.3 13.5.1 18a19.9 19.9 0 006 3l1.3-2a12.9 12.9 0 01-2-1l.5-.4a14.2 14.2 0 0012.2 0l.5.4-2 1 1.3 2a19.8 19.8 0 006-3c.5-5.2-.8-9.7-3.6-13.6zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z" />
-    </svg>
-  );
-}
-
-// ---------- avatars ----------
 
 export function Avatar({ src, name = '?', size, square, className = '' }) {
   const [broken, setBroken] = useState(false);
@@ -189,7 +180,7 @@ export function standing(net, currency) {
   return { small: '', amount: 'settled', cls: '' };
 }
 
-// Labels clashing display names with the Discord username, so two people
+// Labels clashing display names with the username, so two people
 // both called "Raahim" can be told apart.
 export function disambiguator(people) {
   const counts = new Map();

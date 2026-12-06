@@ -1,93 +1,72 @@
 # Hisaab
 
-Split expenses with the people in your Discord server, then post the tally to a
-channel. Next.js on Vercel, Postgres on Neon.
+Shared expenses for pepepopo. Next.js/React on Vercel, PostgreSQL on Neon,
+and a Java Android WebView app. Hisaab owns its accounts and member roster;
+Discord is no longer needed for login, avatars, membership, or balances.
 
-The Android app lives in [`android/`](android/README.md). It reuses the live
-interface and backend and can be installed from an APK without Chrome's PWA
-installer. See its README for building, signing and device checks.
+## Accounts and access
 
-Share `https://splitwise-trust.vercel.app/download` for Android installation.
-This page is unlisted in the app navigation. Its APK is stored under
-`public/downloads/`; when publishing an update, add the new versioned APK and
-update the button and version details in `app/download/page.jsx`.
+Each imported person keeps their original opaque ID, name and username. The
+two Raahim accounts remain separate. Historical members remain in the roster
+so their ledger history is preserved. Avatars are hosted under `public/avatars`.
+The legacy `guild_id` / `discord_user_id` column names remain for compatibility;
+they no longer trigger Discord API requests.
 
-## The bot never runs
+Hserwer is the space owner. The owner's private bootstrap file is generated at
+`.private/owner-setup.html` (never committed or deployed). It opens a one-use
+setup link valid for seven days. Once signed in, **Manage member access** creates
+individual setup or password-reset links. Send each link only to its named
+recipient. There is no public account claiming or registration.
 
-There is no bot process here and none is needed. Inviting the bot creates a
-membership on Discord's side; the token is just an API key proving "I am that
-member". Nothing opens a gateway connection or holds a WebSocket, which is why
-this works on serverless.
+Members choose a password of at least 12 characters. Passwords are salted with
+scrypt; sessions use random tokens, with hashes stored in the database, and
+expire after 90 days. Logout revokes the current session. Redeeming a reset link
+increments the account's session version, invalidating all its older sessions.
+Database-backed rate limits protect login and setup across server instances.
+Old Discord cookies are not accepted: everyone must set up their own password.
 
-That means the app is **outbound only** — it posts when you click Post to
-Discord, and never listens. Slash commands would need an interactions endpoint
-(`/api/discord`, Ed25519-verified, answered within 3 seconds); the architecture
-here leaves room for that without changing anything below.
+Space membership controls the shared overview. Private group routes also check
+group membership. Space owners manage account access, not automatic access to
+private group ledgers. Monetary amounts remain integer cents and balances are
+derived from the original expenses, shares and settlements.
 
-Two credentials do two different jobs:
+## Runtime and migration
 
-- **Your OAuth token** proves who the visitor is and which servers they are in.
-- **The bot token** reads the member list and posts messages, because Discord
-  has no OAuth scope that returns a server's full roster.
+Only `DATABASE_URL` and `SESSION_SECRET` are required at runtime. Run
+`npm install`, configure `.env.local`, then `npm run dev`. `npm run build`
+creates the production build. Production deploys via the repository's existing
+Vercel Git integration.
 
-## Money
+The pepepopo import has already been applied. Do not rerun it to provision
+accounts. `scripts/migrate-standalone.mjs` supports read-only planning by default
+and `--apply` for the one-time import. It uses `DISCORD_BOT_TOKEN` only during
+import, saves a private snapshot, creates the standalone tables/accounts in a
+transaction, copies avatars locally, and compares an exact fingerprint of all
+ledger rows and membership IDs before/after. It refuses to overwrite an
+already imported space. See `db/standalone.sql` for the additive schema.
 
-Amounts are integer cents end to end (`lib/money.js`); no float ever touches an
-amount. Splits use largest-remainder allocation, so the parts sum to exactly
-the total — €1000 across three people is 333.34 / 333.33 / 333.33, never
-€999.99.
+For owner password recovery with trusted database access, run
+`node scripts/owner-access.mjs`. It creates a new seven-day private link in
+`.private/owner-setup.html`; it does not change the password until redeemed.
 
-Balances are always derived from the ledger (`lib/balances.js`), never stored.
-`simplify()` reduces the tangle of pairwise debts to the fewest transfers that
-clear everyone — at most n-1 payments instead of n(n-1)/2.
+`npm run migrate` is the older general schema setup command and includes legacy
+currency relabelling. Use the targeted import for an existing database.
 
-Expenses and settlements are soft-deleted so a balance can always be traced
-back to the rows that produced it.
+## Verification
 
-## Access rules
+- `npm test`: password hashing tests.
+- `HISAAB_TEST_URL=http://127.0.0.1:3035 npm test`: HTTP/database integration tests
+  against a running build. Uses temporary fixture accounts/groups and cleans up.
+  Covers token replay, expiry, password reset/session revocation, legacy cookie
+  rejection, unauthorized access, private-group isolation and rate limits.
+- `npm run build`: Next.js build and validation.
 
-Every group-scoped request checks two things (`requireGroup` in `lib/guard.js`):
-the visitor is in the guild, **and** the visitor is in that group. Guild
-membership alone would let anyone in the server read any group's balances. The
-post route additionally checks the target channel belongs to that guild, so a
-forged channel id cannot leak balances into another server.
+## Android
 
-## Setup
+The existing APK loads the live website and supports the new login without an
+APK update. A setup link may open in the browser; afterward use the same
+username/password in the app. Website updates reach both automatically.
 
-1. **Developer Portal** → your application (the same one as the tier list bot,
-   or a new one).
-2. **OAuth2** → add a redirect URL:
-   - local: `http://localhost:3000/api/auth/callback`
-   - deployed: `https://<your-app>.vercel.app/api/auth/callback`
-3. **Bot** → enable **Server Members Intent**. Required for the member picker.
-4. **Invite the bot** with the `bot` scope and **Send Messages** permission. It
-   can stay offline.
-5. **Neon** → create a project, copy the pooled connection string.
-6. Configure and run:
-   ```bash
-   cp .env.example .env.local   # fill in the five values
-   npm run migrate              # creates the tables
-   npm run dev
-   ```
-
-## Deploying to Vercel
-
-Import the repo — the project root is the app root. Add `DISCORD_CLIENT_ID`,
-`DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN`, `SESSION_SECRET` and
-`DATABASE_URL` as environment variables, then add the deployed callback URL to
-the Developer Portal as in step 2.
-
-Neon's HTTP driver is used rather than a TCP pool: each serverless invocation is
-its own process, so a pool would be per-instance and concurrent cold starts
-would exhaust Postgres' connection limit.
-
-## Layout
-
-```
-lib/money.js      cent parsing, formatting, largest-remainder allocation
-lib/balances.js   net positions and debt simplification
-lib/ledger.js     loads a group's expenses + settlements, derives the summary
-lib/guard.js      session, guild and group access checks
-lib/discord.js    Discord REST helpers (bot and user credentials)
-db/schema.sql     five tables; run with npm run migrate
-```
+Share `https://splitwise-trust.vercel.app/download` for installation. This page
+is intentionally unlisted in navigation. The APK lives in `public/downloads/`.
+See [`android/README.md`](android/README.md) for native builds and signing.
