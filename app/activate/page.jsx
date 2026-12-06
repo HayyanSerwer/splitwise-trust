@@ -14,7 +14,9 @@ export default function Activate() {
     initialized.current = true;
     // Fragments are not sent to servers, request logs, or referrers.
     const value = window.location.hash.slice(1);
-    window.history.replaceState(null, '', '/activate');
+    try { window.history.replaceState(window.history.state, '', '/activate'); } catch {
+      // Some embedded browsers restrict history changes; account setup still works.
+    }
     setToken(value);
     postJSON('/api/auth/activate', { token: value }).then(setAccount).catch((err) => setError(err.message));
   }, []);

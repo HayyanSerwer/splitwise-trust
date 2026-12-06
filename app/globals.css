@@ -175,7 +175,7 @@ h2 { font-size: 13px; margin: 0; font-weight: 600; color: var(--muted); text-tra
 .field { display: block; margin-bottom: 16px; }
 .field > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
 
-input[type="search"], input[type="text"], select {
+input:not([type]), input[type="search"], input[type="text"], input[type="password"], select {
   width: 100%; min-height: 46px;
   background: var(--panel-2); border: 1px solid transparent; color: var(--text);
   border-radius: 12px; padding: 0 14px; font: inherit; font-size: 16px; /* 16px stops iOS zoom */

@@ -33,7 +33,7 @@ export default function Home() {
         <label className="field"><span>Password</span><input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
         {error && <div className="error" role="alert">{error}</div>}
         <button className="btn block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-        <p className="note">First time here, or forgot your password? Ask Hserwer for your personal setup link.</p>
+        <p className="note">First time here? Open your personal setup link to choose a password. For a new link or password reset, contact the space owner.</p>
       </form>
     </main>
   );

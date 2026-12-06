@@ -8,12 +8,16 @@
     "start": "next start",
     "migrate": "node scripts/migrate.mjs",
     "migrate:standalone": "node scripts/migrate-standalone.mjs",
-    "test": "node --test tests/standalone-auth.test.mjs"
+    "test": "node --test tests/standalone-auth.test.mjs",
+    "test:ui": "node --test tests/ui.test.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
     "next": "^15.1.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }
